@@ -9,6 +9,7 @@
         (줄어든 정도는 표시용 값 pk로만 곱한다. 이동 · 확대 계산(s, px, py)은 그대로)
       - 카드 타이틀: 마우스를 올린(또는 키보드로 고른) 카드의 바깥 위쪽 가운데에 종류 + 이름 글자를 띄움.
         흐림 막보다 위 층의 .board__title 하나를 카드 위치에 맞춰 옮겨 쓴다 (마우스 기기만. 터치는 카드 안 타이틀)
+      - 첼로 폰: 누르면 홈 화면 폰 둘이 시작 화면 폰 양옆으로 펼쳐지고, 다시 누르면 접힘 (.board__world의 is-fan 클래스)
       - 판 한 칸(unit)을 위아래 · 좌우로 계속 복제해서 끝이 없는 것처럼 보이게 함 */
 (function () {
   'use strict';
@@ -160,7 +161,7 @@
     if (vw < 1280 && hud) {
       k = vw < 700 ? 0.5 : Math.max(0.6, vw / 1280);
       top = hud.getBoundingClientRect().bottom - board.getBoundingClientRect().top + 16;
-      bottom = vh - 120;                                   // 아래 조작 단추 · 안내 자리
+      bottom = vh - 120;                                   // 아래 여백. 안내 · 단추는 2026-12-08에 뺐지만 처음 위치가 달라지지 않게 값은 그대로
       k = Math.min(k, Math.max(0.5, (bottom - top) / 340));
     } else {
       k = Math.min(1.25, vw / 1280);
@@ -376,6 +377,17 @@
     if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
   }, true);
   stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  // 첼로 폰을 누르면 홈 화면 폰이 양옆에 펼쳐지고 다시 누르면 접힌다 (2026-12-08).
+  // 상태는 판(.board__world)의 is-fan 클래스 하나로 두어서, 복제 칸의 첼로 폰도 같이 펼쳐지고 새로 생기는 칸도 같은 상태로 나온다
+  var fanTile = unit.querySelector('.tile--fan');
+  stage.addEventListener('click', function (e) {
+    var f = e.target.closest ? e.target.closest('.tile--fan') : null;
+    if (!f) return;
+    var open = !world.classList.contains('is-fan');
+    world.classList.toggle('is-fan', open);
+    if (fanTile) fanTile.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 
   // 복제 칸의 홍보 영상을 눌러도 원본 영상이 멈춤 · 재생된다 (원본 칸은 자기 단추가 처리)
   stage.addEventListener('click', function (e) {
