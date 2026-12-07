@@ -1,0 +1,29 @@
+/* tokens.css — 04_DESIGN.md와 1:1. 색 · 글자 · 간격은 여기서만 정하고, 모든 HTML과 style.css는 변수만 쓴다.
+   색 6개 이하 · 서체 3종 이하 · 글자 크기는 아래 단계 값만.
+   레퍼런스: Ilnaz Khasanshin (https://ntch.design/) — 확인 · 추정 · 미확인 표시는 04_DESIGN.md 관찰표 */
+:root {
+  --color-bg: #000000;      /* 바탕 · 레퍼런스 값 그대로 (확인) */
+  --color-ink: #ffffff;     /* 글자 · 이미지 둘레 선 · 레퍼런스 값 그대로 (확인) */
+  --color-sub: #9a9a9a;     /* 라벨 · 보조 글자 · 레퍼런스에 없어 직접 정함 (미확인) */
+  --color-line: #303030;    /* 구역 구분선 · 레퍼런스 --color-dot (확인) */
+  --color-accent: #dfcd2e;  /* 연락 버튼 · 레퍼런스 강조색 (확인) */
+  --font-body: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;  /* GT Walsheim 대체 · 한 종류만 */
+  --font-head: var(--font-body);
+  --size-h1: clamp(2.5rem, 7vw, 4.5rem);  /* 큰 것 · 폰 40px ~ 72px */
+  --size-h2: 1rem;    /* 작은 것 */
+  --size-h3: 1rem;    /* 작은 것 */
+  --size-body: 1rem;  /* 작은 것 · 폰 16px 이상 */
+  --size-small: 1rem; /* 작은 것 · 폰에서 줄이지 않음 */
+  --leading-body: 1.6;   /* 한글 본문 행간 1.5 이상 */
+  --tracking-body: 0;    /* 한글 본문 자간 -0.02em 이상 */
+  --space-section: clamp(3rem, 10vw, 7.5rem);
+  --space-item: 1.5rem;
+  --space-edge: clamp(1rem, 3vw, 2rem);  /* 모서리에 붙는 글자 · 버튼의 안쪽 간격 */
+  --size-hit: 44px;      /* 누르는 요소 최소 크기 */
+  --line-width: 1px;     /* 이미지 둘레 얇은 선 */
+  --dot-gap: 40px;       /* 판 뒷배경 점 격자 · 점 사이 간격 (확대하면 같이 커짐) */
+  --dot-size: 1px;       /* 판 뒷배경 점 반지름 (화면에서 늘 같은 크기) */
+  --radius-tile: 16px;   /* 작업 카드(이미지 · 영상) 모서리 둥글기 (화면에서 늘 같은 크기) */
+  --dof-blur-near: 3px;  /* 초점 구역 바로 바깥을 흐리게 하는 정도 (Depth of Field) */
+  --dof-blur-far: 8px;   /* 화면 가장자리를 흐리게 하는 정도 */
+}

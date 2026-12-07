@@ -1,0 +1,414 @@
+/* style.css — 색 · 글자 · 간격은 tokens.css 변수만 쓴다 (hex · rgb 직접 금지).
+   컨셉(03): 벽에 붙은 포스터처럼 작업 이미지를 걸어 두고, 글자는 모서리에 작게 놓는 사이트
+   메인: 끝없이 이어지는 작업 판. 가운데에 홍보 영상, 둘레에 작업 이미지 (board.js) */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--color-bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+.skip {
+  position: absolute;
+  left: var(--space-edge);
+  top: calc(var(--size-hit) * -2);
+  z-index: 20;
+  padding: calc(var(--space-item) / 2) var(--space-item);
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.skip:focus { top: var(--space-edge); }
+
+/* ───── 메뉴(GNB): 모든 페이지 같음 ───── */
+.gnb {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--space-item) / 2) var(--space-edge);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--line-width) solid var(--color-line);
+}
+.gnb nav { display: flex; align-items: center; gap: calc(var(--space-item) / 2); }
+.gnb a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-hit);
+  min-width: var(--size-hit);
+  padding-inline: calc(var(--space-item) / 2);
+  font-size: var(--size-small);
+  text-decoration: none;
+}
+.gnb a:hover { color: var(--color-sub); }
+/* 지금 보는 페이지: 글자 아래 얇은 흰 줄 */
+.gnb a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: var(--line-width);
+  text-underline-offset: 0.45em;
+}
+.gnb .short { display: none; }
+
+/* ───── 연락 버튼 ───── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-hit);
+  padding-inline: var(--space-item);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: var(--size-body);
+  font-weight: 700;
+  text-decoration: none;
+}
+.gnb .btn { padding-inline: var(--space-item); }
+.gnb .btn:hover, .btn:hover { background: var(--color-ink); color: var(--color-bg); }
+.btn--lg { min-height: calc(var(--size-hit) * 1.4); padding-inline: calc(var(--space-item) * 1.5); }
+
+/* ───── 첫 화면: 끝없는 작업 판 (가운데에 홍보 영상 · 둘레에 작업) ───── */
+.board {
+  position: relative;
+  overflow: hidden;
+  height: 100vh;
+  height: 100svh;
+  min-height: 30rem;
+  background: var(--color-bg);
+}
+
+/* 판: 끌어서 이동 · 확대 축소. 화면 전체를 덮는다 */
+.board__stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline-offset: calc(var(--line-width) * -4);
+  /* 뒷배경 점 격자: board.js가 --ox · --oy(판 위치)와 --zoom(배율)을 넣어, 판을 끌고 확대하면 점도 같이 움직인다 */
+  background-image: radial-gradient(circle at center, var(--color-line) var(--dot-size), transparent calc(var(--dot-size) + var(--line-width) / 2));
+  background-size: calc(var(--dot-gap) * var(--zoom, 1)) calc(var(--dot-gap) * var(--zoom, 1));
+  background-position: var(--ox, 0px) var(--oy, 0px);
+}
+.board__stage.is-drag { cursor: grabbing; }
+.board__world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.unit { position: absolute; width: 2000px; height: 1700px; }
+
+.tile {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+  width: calc(var(--w) * 1px);
+  display: block;
+  text-decoration: none;
+  background: var(--color-bg);
+  border-radius: calc(var(--radius-tile) / var(--zoom, 1));   /* 확대 · 축소해도 화면에서는 같은 둥글기 */
+}
+.tile img, .tile video, .tile canvas { border-radius: inherit; }
+.tile img { display: block; width: 100%; height: auto; pointer-events: none; }
+/* 영상으로 걸린 작업(모션 포스터) — 사진 작업과 같은 폭 · 같은 테두리. 복제 칸에는 poster 사진(.tile__poster) */
+.tile video.tile__motion { display: block; width: 100%; height: auto; aspect-ratio: 510 / 720; object-fit: cover; pointer-events: none; }
+/* 복제 칸의 영상 자리: 원본 영상의 화면을 board.js가 복사해 그리는 캔버스. 첫 장면이 그려지기 전에는 아래 정지 사진이 보인다 */
+.tile .tile__mirror {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.tile .tile__mirror.is-live { opacity: 1; }
+/* 이미지 둘레 얇은 흰 선 (03 이미지 처리) — 확대 · 축소해도 화면에서는 같은 굵기 */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 calc(var(--line-width) / var(--zoom, 1)) var(--color-ink);
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* 폰 목업처럼 배경이 투명한 이미지: 카드 틀(검은 바탕 · 둘레 선 · 둥근 모서리) 없이 이미지만 판 위에 놓는다 */
+.tile--cutout { background: none; border-radius: 0; }
+.tile--cutout::after { display: none; }
+/* 제목은 왼쪽 위 모서리, 확대 · 축소해도 글자 크기는 그대로 */
+.tile__tab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: calc(var(--space-item) / 2);
+  white-space: nowrap;
+  padding: calc(var(--space-item) / 3) calc(var(--space-item) / 2);
+  background: var(--color-bg);
+  border-right: var(--line-width) solid var(--color-ink);
+  border-bottom: var(--line-width) solid var(--color-ink);
+  border-radius: var(--radius-tile) 0 var(--radius-tile) 0;   /* 왼쪽 위는 카드 모서리와 같이, 오른쪽 아래만 둥글게 */
+  font-size: var(--size-small);
+  line-height: var(--leading-body);
+  transform-origin: 0 0;
+  transform: scale(calc(1 / var(--zoom, 1)));
+}
+/* 가운데 홍보 영상: 판 한 칸(2000×1700)의 한가운데(1000, 850)에 놓는다. 가로 화면 16:9 · 세로 화면 4:5 */
+.tile--video {
+  --w: 520;
+  --ratio: 16 / 9;
+  --ar: 0.5625;
+  left: 1000px;
+  top: 850px;
+  margin-left: calc(var(--w) * -0.5px);
+  margin-top: calc(var(--w) * var(--ar) * -0.5px);
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tile--video video, .tile--video .tile__still {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .tile--video { --w: 440; --ratio: 4 / 5; --ar: 1.25; }
+  .board__dof { --dof-rx: 62%; --dof-ry: 30%; }   /* 세로 화면: 초점 구역을 세로로 길게 */
+}
+
+.tile__type { color: var(--color-sub); }
+.tile:hover .tile__tab, .tile:focus-visible .tile__tab { background: var(--color-ink); color: var(--color-bg); }
+.tile:hover .tile__type, .tile:focus-visible .tile__type { color: var(--color-bg); }
+.tile:focus-visible { outline-offset: calc(var(--space-item) / 2 / var(--zoom, 1)); }
+
+/* 카드 타이틀: 마우스를 쓸 수 있는 기기에서는 평소에 숨기고, 마우스를 올린 카드의 바깥 위쪽 가운데에 글자만 띄운다.
+   흐림 막(.board__dof)보다 위 층에 따로 두어서 가장자리의 흐린 카드를 가리켜도 글자는 선명하다. 위치 · 내용은 board.js가 넣는다.
+   카드 안의 타이틀(.tile__tab)은 화면 읽기 프로그램이 읽도록 남기고 눈에만 안 보이게 한다.
+   터치 기기는 올려 볼 수 없으므로 카드 안 타이틀을 그대로 쓴다 */
+.board__title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: none;
+  gap: calc(var(--space-item) / 2);
+  padding-bottom: calc(var(--space-item) / 2);   /* 카드와 글자 사이 간격 */
+  white-space: nowrap;
+  font-size: var(--size-small);
+  line-height: var(--leading-body);
+  text-shadow: 0 0 calc(var(--space-item) / 3) var(--color-bg), 0 0 calc(var(--space-item) * 2 / 3) var(--color-bg);   /* 옆 카드 위에 걸려도 읽히게 */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.board__title.is-on { opacity: 1; }
+@media (hover: hover) {
+  .tile__tab { opacity: 0; pointer-events: none; }
+  .board__title { display: flex; }
+}
+/* 터치 기기에서 카드 틀 없는 이미지의 타이틀: 폰 위로 올려 폰을 가리지 않게, 상자 없이 글자만 */
+@media (hover: none) {
+  .tile--cutout .tile__tab,
+  .tile--cutout:hover .tile__tab,
+  .tile--cutout:focus-visible .tile__tab {
+    top: auto;
+    bottom: 100%;
+    padding: 0 0 calc(var(--space-item) / 2);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--color-ink);
+    transform-origin: 0 100%;
+    text-shadow: 0 0 calc(var(--space-item) / 3) var(--color-bg), 0 0 calc(var(--space-item) * 2 / 3) var(--color-bg);
+  }
+  .tile--cutout:hover .tile__type, .tile--cutout:focus-visible .tile__type { color: var(--color-sub); }
+}
+
+/* Depth of Field: 가운데(초점)는 선명하고 주변일수록 흐리고 어둡게. 시선이 가운데 영상에 머문다.
+   판 위에 투명한 막 두 겹을 얹어 그 뒤를 흐리게 한다 — 판을 끌면 지나가는 작업이 가운데에서 선명해진다.
+   초점 높이(--fy)는 board.js가 넣는다. 이름 · 단추 · 안내 글자는 이 막보다 위라 늘 선명하다 */
+.board__dof {
+  --dof-rx: 40%;
+  --dof-ry: 36%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.board__dof::before, .board__dof::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse var(--dof-rx) var(--dof-ry) at 50% var(--fy, 50%), transparent var(--from), #000 var(--to));
+  mask-image: radial-gradient(ellipse var(--dof-rx) var(--dof-ry) at 50% var(--fy, 50%), transparent var(--from), #000 var(--to));
+}
+.board__dof::before {
+  --from: 62%;
+  --to: 110%;
+  -webkit-backdrop-filter: blur(var(--dof-blur-near));
+  backdrop-filter: blur(var(--dof-blur-near));
+}
+.board__dof::after {
+  --from: 115%;
+  --to: 190%;
+  -webkit-backdrop-filter: blur(var(--dof-blur-far)) saturate(0.7) brightness(0.8);
+  backdrop-filter: blur(var(--dof-blur-far)) saturate(0.7) brightness(0.8);
+}
+/* 흐림 효과를 못 쓰는 브라우저: 주변만 어둡게 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .board__dof::before { display: none; }
+  .board__dof::after { background: color-mix(in srgb, var(--color-bg) 55%, transparent); }
+}
+
+/* 모서리에 고정된 글자 */
+.board__hud {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-edge);
+  top: calc(var(--size-hit) + var(--space-item) * 2 + var(--space-edge));
+  max-width: 22rem;
+  padding: var(--space-item);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  pointer-events: none;
+}
+.board__name {
+  font-family: var(--font-head);
+  font-size: var(--size-h1);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.board__role { margin-top: var(--space-item); font-size: var(--size-body); font-weight: 700; }
+.board__usp { margin-top: calc(var(--space-item) / 2); font-size: var(--size-body); }
+.board__cta { position: absolute; z-index: 2; right: var(--space-edge); bottom: var(--space-edge); }
+
+.board__hint {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-edge);
+  bottom: calc(var(--space-edge) + var(--size-hit) + var(--space-item) / 2);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-item);
+  padding-inline: calc(var(--space-item) / 2);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  font-size: var(--size-small);
+}
+.board__hint a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-hit);
+  text-underline-offset: 0.3em;
+}
+.board__ctrl {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-edge);
+  bottom: var(--space-edge);
+  display: flex;
+  gap: calc(var(--space-item) / 4);
+}
+.ctrl {
+  min-width: var(--size-hit);
+  min-height: var(--size-hit);
+  padding-inline: calc(var(--space-item) / 2);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  border: var(--line-width) solid var(--color-ink);
+  font: inherit;
+  font-size: var(--size-body);
+  cursor: pointer;
+}
+.ctrl:hover { background: var(--color-ink); color: var(--color-bg); }
+
+/* ───── 구역 공통 ───── */
+.section { padding-top: var(--space-section); }
+.section__title {
+  padding-inline: var(--space-edge);
+  margin-bottom: var(--space-item);
+  font-size: var(--size-h2);
+  font-weight: 700;
+}
+
+/* ───── 맡길 수 있는 일 ───── */
+.services {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-item) var(--space-section);
+  padding-inline: var(--space-edge);
+}
+.service { padding-top: var(--space-item); border-top: var(--line-width) solid var(--color-line); }
+.service__name { margin-bottom: var(--space-item); font-size: var(--size-h3); font-weight: 700; }
+.service p + p { margin-top: calc(var(--space-item) / 2); }
+.k { display: block; color: var(--color-sub); font-size: var(--size-small); }
+.service a { text-underline-offset: 0.3em; }
+
+/* ───── 문의 ───── */
+.contact {
+  margin-top: var(--space-section);
+  padding: var(--space-section) var(--space-edge);
+  border-top: var(--line-width) solid var(--color-line);
+}
+.contact__title { margin-bottom: var(--space-item); font-size: var(--size-h2); font-weight: 700; }
+.contact__avail { margin-bottom: var(--space-item); }
+.contact__mail { margin-top: var(--space-item); color: var(--color-sub); }
+.contact__mail a { color: var(--color-ink); text-underline-offset: 0.3em; }
+
+.footer {
+  padding: 0 var(--space-edge) var(--space-edge);
+  color: var(--color-sub);
+  font-size: var(--size-small);
+}
+
+/* ───── 폰(390px 기준) ───── */
+@media (max-width: 640px) {
+  .gnb { padding-inline: calc(var(--space-edge) / 2); }
+  .gnb nav { gap: 0; }
+  .gnb a { padding-inline: calc(var(--space-item) / 2); }
+  .gnb .btn { padding-inline: calc(var(--space-item) * 0.75); }
+  .gnb .long { display: none; }
+  .gnb .short { display: inline; }
+  .board__hud { right: var(--space-edge); max-width: none; }
+  .services { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .board__title { transition: none; }
+}
